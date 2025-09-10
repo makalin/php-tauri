@@ -3,57 +3,71 @@
 **PHP + Rust-Tauri → tiny signed desktop binaries**
 *No 100 MB Electron runtime; uses the OS webview (WebView2 / WKWebView / WebKitGTK).*
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![PHP Version](https://img.shields.io/badge/PHP-8.1%2B-blue.svg)](https://php.net)
+[![Tauri](https://img.shields.io/badge/Tauri-2.0-purple.svg)](https://tauri.app)
+[![Node.js](https://img.shields.io/badge/Node.js-18%2B-green.svg)](https://nodejs.org)
+
 ---
 
 ## Why?
 
-* **Small**: ship PHP + app in \~15–30 MB, not 100s.
+* **Small**: ship PHP + app in ~15–30 MB, not 100s.
 * **Fast**: native window, hardware-accelerated webview.
 * **Signed**: platform-native code signing & notarization.
 * **Portable**: single EXE/AppImage/.app bundle.
 * **Secure**: no open localhost port required.
+* **Modern**: Beautiful UI with glassmorphism design.
+* **Tested**: Comprehensive test suite with PHPUnit, Vitest, and Playwright.
 
 ---
 
 ## What is this?
 
-A starter kit + patterns to build desktop apps where **UI = HTML/CSS/JS**, **logic = PHP**, and **shell/native glue = Rust (Tauri)**.
+A complete starter kit + patterns to build desktop apps where **UI = HTML/CSS/JS**, **logic = PHP**, and **shell/native glue = Rust (Tauri)**.
 
-You choose one of three proven integration modes:
+This project includes:
 
-1. **IPC Mode (recommended)**
+1. **IPC Mode (implemented)**
    Call PHP scripts from Rust via `tauri::command`, capture output (JSON/HTML), and render in the webview.
 
-2. **Custom Scheme Mode**
-   Serve `php://` URLs by routing requests to PHP (no localhost server).
+2. **Modern Frontend**
+   Beautiful, responsive interface with calculator, file manager, and API testing tools.
 
-3. **Embedded Micro-Server Mode**
-   Spawn a bundled PHP CLI (`php -S 127.0.0.1:0`) on a random loopback port (simple, but opens a local port).
+3. **Comprehensive Backend**
+   PHP API endpoints with proper error handling, validation, and security.
 
-This template ships with **IPC Mode** by default.
+4. **Full Test Suite**
+   Unit tests, integration tests, and end-to-end tests.
+
+5. **Production Ready**
+   Build scripts, documentation, and deployment guides.
 
 ---
 
 ## Quick Start
 
 ```bash
-# 1) Create
-npx create-tauri-app@latest php-tauri --template vanilla
+# 1) Clone the repository
+git clone <repository-url>
 cd php-tauri
 
-# 2) Add Rust deps
-cargo add tauri@^2 tauri-plugin-shell@^2 anyhow
+# 2) Install dependencies
+make install
+# or manually:
+# npm install && composer install
 
-# 3) Add PHP runtime
-# - Option A: use system PHP for dev
-# - Option B: vendor a portable PHP in src-tauri/bin/php (recommended for release)
-mkdir -p src-tauri/bin/php
+# 3) Start development server
+make dev
+# or: npm run tauri:dev
 
-# 4) Drop starter files (see below), then run:
-pnpm tauri dev   # or: npm run tauri dev / yarn tauri dev
+# 4) Run tests
+make test
+# or: npm test
 
-# 5) Build signed binaries
-pnpm tauri build
+# 5) Build for production
+make build
+# or: npm run tauri:build
 ```
 
 ---
@@ -62,264 +76,322 @@ pnpm tauri build
 
 ```
 php-tauri/
-├─ dist/                 # your HTML/CSS/JS
-├─ php/                  # PHP domain logic
-│  ├─ index.php
-│  └─ api/hello.php
-└─ src-tauri/
-   ├─ src/
-   │  └─ main.rs         # Rust ↔ PHP bridge
-   ├─ tauri.conf.json
-   └─ bin/php/           # embedded PHP runtime (optional)
+├── dist/                    # Frontend build output
+│   ├── index.html           # Main HTML page
+│   ├── styles.css           # Modern CSS styling
+│   └── main.js              # JavaScript application
+├── php/                     # PHP backend
+│   ├── index.php            # Main PHP page
+│   ├── api/                 # API endpoints
+│   │   ├── hello.php        # Hello API
+│   │   ├── calculator.php   # Calculator API
+│   │   └── files.php        # File operations API
+│   └── src/                 # PHP classes
+│       ├── App.php          # Main app class
+│       ├── Calculator.php   # Calculator class
+│       └── FileManager.php  # File manager class
+├── src-tauri/              # Rust Tauri application
+│   ├── src/
+│   │   └── main.rs         # Main Rust code
+│   ├── Cargo.toml          # Rust dependencies
+│   ├── tauri.conf.json     # Tauri configuration
+│   └── bin/php/            # PHP runtime (for bundling)
+├── tests/                  # Test suites
+│   ├── php/                # PHP unit tests
+│   ├── frontend/           # Frontend unit tests
+│   └── e2e/                # End-to-end tests
+└── docs/                   # Documentation
+    ├── DEVELOPMENT.md      # Development guide
+    ├── BUILD.md           # Build guide
+    └── API.md             # API documentation
 ```
 
 ---
 
-## Frontend → Rust → PHP (IPC Mode)
+## Features
 
-### 1) UI (Vanilla/React/etc.)
+### 🎨 Modern Frontend
+- **Beautiful UI**: Glassmorphism design with gradients and animations
+- **Responsive**: Works on desktop, tablet, and mobile
+- **Interactive**: Real-time calculator and file manager
+- **API Testing**: Built-in tools for testing PHP endpoints
 
-```html
-<button id="ping">Say Hello</button>
-<pre id="out"></pre>
-<script type="module">
-  import { invoke } from "@tauri-apps/api/core";
+### 🔧 PHP Backend
+- **RESTful APIs**: JSON-based communication
+- **Calculator**: Mathematical operations (add, subtract, multiply, divide, power, sqrt)
+- **File Manager**: List, read, write, delete files and directories
+- **Hello API**: Testing communication between frontend and backend
+- **Security**: Input validation and path traversal protection
 
-  document.getElementById("ping").onclick = async () => {
-    const res = await invoke("php_call", {
-      script: "api/hello.php",
-      payload: { name: "Mehmet" }
-    });
-    document.getElementById("out").textContent = JSON.stringify(res, null, 2);
-  };
-</script>
+### 🦀 Rust Integration
+- **IPC Communication**: Seamless frontend ↔ PHP communication
+- **Native Performance**: Hardware-accelerated webview
+- **Cross-Platform**: Windows, macOS, and Linux support
+- **Small Size**: ~15-30 MB total application size
+
+### 🧪 Testing
+- **Unit Tests**: PHP classes and frontend functions
+- **Integration Tests**: API endpoint testing
+- **E2E Tests**: Full application workflow testing
+- **Coverage**: Code coverage reporting
+
+---
+
+## API Examples
+
+### Hello API
+```javascript
+const result = await invoke('php_call', {
+  script: 'api/hello.php',
+  payload: { name: 'World' }
+});
+// Returns: { ok: true, message: "Hello, World from PHP!", ... }
 ```
 
-### 2) PHP (returns JSON)
-
-`php/api/hello.php`
-
-```php
-<?php
-header('Content-Type: application/json; charset=utf-8');
-
-$stdin = stream_get_contents(STDIN);
-$input = json_decode($stdin ?: "{}", true) ?: [];
-
-$name = $input['name'] ?? 'world';
-echo json_encode(['ok' => true, 'message' => "Hello, $name from PHP!"]);
+### Calculator API
+```javascript
+const result = await invoke('php_call', {
+  script: 'api/calculator.php',
+  payload: { operation: 'add', a: 5, b: 3 }
+});
+// Returns: { ok: true, result: 8, ... }
 ```
 
-### 3) Rust bridge
+### File Manager API
+```javascript
+// List files
+const files = await invoke('php_call', {
+  script: 'api/files.php',
+  payload: { action: 'list', path: '.' }
+});
 
-`src-tauri/src/main.rs`
-
-```rust
-#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
-
-use std::{path::PathBuf, process::{Command, Stdio}, io::Write};
-use tauri::{Manager, Runtime};
-use serde_json::Value;
-
-fn php_bin(app: &tauri::AppHandle) -> PathBuf {
-  // Prefer embedded PHP (release), fallback to system `php` (dev)
-  let embedded = app.path().resolve("bin/php/php", tauri::path::BaseDirectory::Resource).ok();
-  embedded.filter(|p| p.exists()).unwrap_or_else(|| PathBuf::from("php"))
-}
-
-#[tauri::command]
-fn php_call(app: tauri::AppHandle, script: String, payload: Option<Value>) -> Result<Value, String> {
-  let mut cmd = Command::new(php_bin(&app));
-  let full = app.path().resolve(&format!("php/{}", script), tauri::path::BaseDirectory::Resource)
-    .map_err(|e| e.to_string())?;
-
-  let mut child = cmd.arg(full)
-    .stdin(Stdio::piped())
-    .stdout(Stdio::piped())
-    .stderr(Stdio::piped())
-    .spawn()
-    .map_err(|e| format!("Failed to start PHP: {e}"))?;
-
-  if let Some(json) = payload {
-    let mut stdin = child.stdin.take().ok_or("Failed to open PHP stdin")?;
-    stdin.write_all(json.to_string().as_bytes()).map_err(|e| e.to_string())?;
-  }
-
-  let out = child.wait_with_output().map_err(|e| e.to_string())?;
-  if !out.status.success() {
-    return Err(String::from_utf8_lossy(&out.stderr).to_string());
-  }
-
-  // Try JSON, else return as string
-  let stdout = String::from_utf8_lossy(&out.stdout).to_string();
-  serde_json::from_str(&stdout).or_else(|_| Ok(serde_json::json!({ "raw": stdout })))
-}
-
-fn main() {
-  tauri::Builder::default()
-    .invoke_handler(tauri::generate_handler![php_call])
-    .run(tauri::generate_context!())
-    .expect("error while running tauri application");
-}
+// Read file
+const content = await invoke('php_call', {
+  script: 'api/files.php',
+  payload: { action: 'read', path: 'test.txt' }
+});
 ```
 
 ---
 
-## `tauri.conf.json` (essentials)
+## Development Commands
 
-```json
-{
-  "build": { "beforeBuildCommand": "", "beforeDevCommand": "" },
-  "package": { "productName": "php-tauri", "version": "0.1.0" },
-  "tauri": {
-    "bundle": {
-      "active": true,
-      "targets": "all",
-      "identifier": "com.example.phptauri",
-      "resources": [
-        "php/**",
-        "bin/php/**"
-      ],
-      "externalBin": []
-    },
-    "security": {
-      "csp": "default-src 'self' 'unsafe-inline' tauri:"
-    }
-  }
-}
+```bash
+# Development
+make dev              # Start development server
+make install          # Install all dependencies
+make setup            # Setup development environment
+
+# Testing
+make test             # Run all tests
+make test-php         # Run PHP tests only
+make test-frontend    # Run frontend tests only
+make test-e2e         # Run end-to-end tests
+
+# Building
+make build            # Build for production
+make build-windows    # Build for Windows
+make build-macos      # Build for macOS
+make build-linux      # Build for Linux
+
+# Code Quality
+make lint             # Run linters
+make format           # Format code
+make lint-fix         # Fix linting issues
+
+# Maintenance
+make clean            # Clean build artifacts
+make clean-all        # Clean everything
+make status           # Show project status
 ```
 
 ---
 
-## Dev vs. Release PHP
+## Prerequisites
 
-* **Dev**: rely on system `php` (fast iteration).
-* **Release**: ship a **portable PHP** inside `src-tauri/bin/php/`:
+- **Node.js** (v18 or higher)
+- **PHP** (v8.1 or higher)
+- **Rust** (latest stable)
+- **Tauri CLI** (`npm install -g @tauri-apps/cli`)
 
-  * **Windows**: php.exe + deps (VC runtime)
-  * **macOS**: universial PHP binary (arm64/x64) in `Contents/Resources/bin/php`
-  * **Linux**: musl/glibc build; or depend on system PHP and mark as requirement
+### Platform-Specific Requirements
 
-> Tip: strip extensions you don’t need to keep size small.
+#### Windows
+- Visual Studio Build Tools or Visual Studio Community
+- Windows SDK
+- WebView2 Runtime (usually pre-installed)
 
----
+#### macOS
+- Xcode Command Line Tools (`xcode-select --install`)
+- macOS SDK
 
-## Feature Ideas
-
-* **Local SQLite** via PHP PDO (DB file lives in app data dir)
-* **File system** tasks via Rust (exposed as `invoke()` APIs)
-* **Crypto / keys** via Rust (e.g., sign/verify)
-* **Auto-update** with Tauri updater
-* **Theming**: tailwind + CSS variables
-
----
-
-## Custom Scheme Mode (optional)
-
-Map a secure scheme (e.g. `app://`) and render PHP responses as HTML:
-
-* Register scheme in Tauri
-* Route requests to a Rust handler
-* Execute PHP script → return `text/html`
-
-Pros: no localhost. Cons: slightly more setup. (See Tauri custom protocol examples + adapt with the PHP bridge above.)
+#### Linux
+- WebKit2GTK development packages
+- GTK3 development packages
+- libssl development packages
 
 ---
 
-## Code Signing & Notarization
+## Configuration
 
-* **Windows**: Sign with EV/standard cert (Signtool), supports SmartScreen reputation.
-* **macOS**: `Developer ID Application` + **notarize**, enables Gatekeeper.
-* **Linux**: AppImage signature or package-manager level signing.
+### Environment Variables
 
-Configure in `tauri.conf.json` → `tauri.bundle`.
+Copy `env.example` to `.env` and customize:
+
+```bash
+# App Configuration
+APP_NAME=php-tauri
+APP_VERSION=0.1.0
+APP_DEBUG=true
+
+# PHP Configuration
+PHP_BIN=php
+PHP_MEMORY_LIMIT=128M
+
+# Tauri Configuration
+TAURI_DEBUG=true
+TAURI_DEV_SERVER_URL=http://localhost:1420
+```
+
+### Tauri Configuration
+
+The `src-tauri/tauri.conf.json` includes:
+- Bundle configuration for all platforms
+- Security policies
+- Window settings
+- Resource bundling
 
 ---
 
 ## Testing
 
+### PHP Tests
 ```bash
-# Unit test PHP endpoints (CLI)
-php php/api/hello.php <<< '{"name":"Test"}'
+# Run all PHP tests
+composer test
 
-# UI E2E (Playwright)
-pnpm exec playwright test
+# Run with coverage
+composer test-coverage
+
+# Run specific test
+php tests/php/run_tests.php
 ```
+
+### Frontend Tests
+```bash
+# Run unit tests
+npm run test:frontend
+
+# Run with watch mode
+npx vitest watch
+```
+
+### End-to-End Tests
+```bash
+# Run E2E tests
+npm run test:e2e
+
+# Run with UI
+npm run test:e2e:ui
+```
+
+---
+
+## Building & Distribution
+
+### Development Build
+```bash
+npm run tauri:dev
+```
+
+### Production Build
+```bash
+npm run tauri:build
+```
+
+### Platform-Specific Builds
+```bash
+# Windows
+TAURI_PLATFORM=windows npm run tauri:build
+
+# macOS
+TAURI_PLATFORM=macos npm run tauri:build
+
+# Linux
+TAURI_PLATFORM=linux npm run tauri:build
+```
+
+---
+
+## Documentation
+
+- **[DEVELOPMENT.md](DEVELOPMENT.md)** - Development workflow and guidelines
+- **[BUILD.md](BUILD.md)** - Build process and distribution
+- **[API.md](API.md)** - Complete API documentation
+- **[CHANGELOG.md](CHANGELOG.md)** - Version history
+
+---
+
+## Contributing
+
+1. Fork the repository
+2. Create a feature branch (`git checkout -b feature/amazing-feature`)
+3. Make your changes
+4. Add tests for new functionality
+5. Run the test suite (`make test`)
+6. Commit your changes (`git commit -m 'Add amazing feature'`)
+7. Push to the branch (`git push origin feature/amazing-feature`)
+8. Open a Pull Request
 
 ---
 
 ## FAQ
 
-**Why not run `php -S`?**
-You can (Micro-Server Mode). IPC Mode avoids opening ports and plays nicer with corporate desktops.
+**Q: Why not use Electron?**
+A: Tauri provides smaller bundle sizes (~15-30 MB vs 100+ MB), better performance, and native security.
 
-**Can I use Composer?**
-Yes—vendor your libs into `php/vendor` and ship them as resources.
+**Q: Can I use Composer packages?**
+A: Yes! Install packages in `php/vendor` and they'll be bundled with the application.
 
-**Can I call native APIs?**
-Expose Rust commands via `#[tauri::command]` and call with `invoke()`.
+**Q: How do I add new API endpoints?**
+A: Create a new PHP file in `php/api/` following the JSON input/output pattern, then call it from the frontend using `invoke('php_call', ...)`.
 
----
+**Q: Can I customize the UI?**
+A: Absolutely! The frontend is in `dist/` with modern CSS. You can use any CSS framework or build tool.
 
-## Minimal Example (HTML render via PHP)
-
-```php
-<?php // php/index.php
-$time = date('c');
-?><!doctype html>
-<html>
-<head><meta charset="utf-8"><title>php-tauri</title></head>
-<body>
-  <h1>php-tauri</h1>
-  <p>Time: <?= htmlspecialchars($time) ?></p>
-</body>
-</html>
-```
-
-```rust
-// Rust command that returns rendered HTML
-#[tauri::command]
-fn render_index(app: tauri::AppHandle) -> Result<String, String> {
-  use std::process::{Command, Stdio};
-  let script = app.path().resolve("php/index.php", tauri::path::BaseDirectory::Resource)
-    .map_err(|e| e.to_string())?;
-  let out = Command::new(php_bin(&app))
-    .arg(script).output().map_err(|e| e.to_string())?;
-  Ok(String::from_utf8_lossy(&out.stdout).into())
-}
-```
-
-Frontend:
-
-```js
-const html = await invoke("render_index");
-document.body.innerHTML = html;
-```
+**Q: How do I add native functionality?**
+A: Add Rust commands in `src-tauri/src/main.rs` and call them from the frontend using `invoke()`.
 
 ---
 
 ## Roadmap
 
-* [ ] First-class **custom scheme** template
-* [ ] Helper to **bundle portable PHP** per-OS
-* [ ] Example with **SQLite + migrations**
-* [ ] Auto-updater sample
+- [ ] SQLite integration example
+- [ ] Auto-updater implementation
+- [ ] Custom scheme mode template
+- [ ] Docker development environment
+- [ ] CI/CD pipeline examples
+- [ ] More API endpoint examples
+- [ ] Theme system
+- [ ] Plugin architecture
 
 ---
 
 ## License
 
-MIT © Mehmet T. AKALIN
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
 
 ---
 
 ## Credits
 
-* **Tauri** for the native wrapper
-* **PHP** for the runtime we all know and ship
-* You, for keeping desktop fast & light ✨
+- **Tauri** for the native wrapper framework
+- **PHP** for the powerful backend runtime
+- **Vite** for the fast build tooling
+- **Playwright** for the excellent testing framework
+- **All contributors** for making this project better
 
 ---
 
 **Tagline**
-*“Ship PHP like it’s 2025: tiny, native, signed.”*
+*"Ship PHP like it's 2025: tiny, native, signed, and beautiful."*
